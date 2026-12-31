@@ -4,13 +4,13 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: npm
@@ -18,3 +18,13 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Check the production build in Chrome
+        run: |
+          node_modules/.bin/vite preview --host 127.0.0.1 --port 8602 --strictPort &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:8602/ -o /dev/null
+          npm run test:browser
+      - run: npm ci --omit=dev
+      - run: npm ls --omit=dev
+      - run: npm audit --omit=dev --audit-level=high
