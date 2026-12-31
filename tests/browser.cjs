@@ -1,10 +1,9 @@
-// Requires Playwright externally; run against an already started local server.
-const { chromium } = require('playwright');
+const { launchBrowser } = require('./launch.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 
 (async () => {
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await launchBrowser();
   try {
     const page = await browser.newPage({
       viewport: { width: 1280, height: 1000 },
@@ -12,7 +11,7 @@ const path = require('node:path');
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('dialog', (dialog) => dialog.accept());
-    await page.goto(process.env.ISSUE_TEST_URL || 'http://127.0.0.1:8502');
+    await page.goto(process.env.ISSUE_TEST_URL || 'http://127.0.0.1:8602');
     for (const [title, priority] of [
       ['Polish the empty state', 'High'],
       ['Check keyboard navigation', 'Normal'],
@@ -120,7 +119,7 @@ const path = require('node:path');
     );
     await page.getByText('Backups', { exact: true }).click();
     await page.getByText('Reusable views', { exact: true }).click();
-    const screenshots = process.env.SCREENSHOT_DIR || '/tmp';
+    const screenshots = process.env.SCREENSHOT_DIR || 'test-results';
     await page.screenshot({
       path: path.join(screenshots, 'cairn-2025-desktop.png'),
       fullPage: true,
