@@ -1,7 +1,7 @@
-const { chromium } = require('playwright');
+const { launchBrowser } = require('./launch.cjs');
 const assert = require('node:assert/strict');
 (async () => {
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await launchBrowser();
   try {
     const page = await browser.newPage();
     await page.goto(process.env.ISSUE_TEST_URL || 'http://127.0.0.1:8602');

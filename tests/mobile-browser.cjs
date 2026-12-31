@@ -1,7 +1,7 @@
-const { chromium } = require('playwright');
+const { launchBrowser } = require('./launch.cjs');
 const assert = require('node:assert/strict');
 (async () => {
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await launchBrowser();
   try {
     const page = await browser.newPage({
       viewport: { width: 375, height: 812 },
@@ -40,7 +40,7 @@ const assert = require('node:assert/strict');
     );
     assert.deepEqual(errors, []);
     await page.screenshot({
-      path: '/tmp/cairn-2026-mobile.png',
+      path: 'test-results/cairn-2026-mobile.png',
       fullPage: true,
     });
     console.log(

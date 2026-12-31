@@ -29,7 +29,7 @@ top.
 
 ## Run
 
-Use Node 22.23.4 (the minimum supported version) and its bundled npm.
+Use Node 22.24.0 (the minimum supported version) and its bundled npm.
 The `.nvmrc` pin is shared with CI:
 
 ```sh
@@ -42,7 +42,7 @@ npm run build
 ```
 
 The development server binds to loopback. No account, backend, or external
-service is needed. React 18.3, TypeScript 5.8, Vite 6.4, and Tailwind 3.4 are
+service is needed. React 18.3, TypeScript 5.9, Vite 8.4, and Tailwind 3.4 are
 pinned with their transitive dependencies, as are the shadcn/ui support
 packages and fonts.
 
@@ -96,25 +96,12 @@ sensitive information.
 Unit/component tests cover schema limits, legacy records, tags, queries,
 archive eligibility, grouping, atomic batches and undo, view backups, storage
 conflicts, editor protection, recovery, and download failures. CI runs tests and
-build with pinned actions. Browser scripts use an external Playwright runtime
-and current Chrome against a running app:
+build with pinned actions.
 
-```sh
-ISSUE_TEST_URL=http://127.0.0.1:8602 node tests/browser.cjs
-node tests/archive-browser.cjs
-node tests/views-browser.cjs
-node tests/mobile-browser.cjs
-```
+After `npm run build`, run `npm run preview` in one terminal and `npm run test:browser` in another. The tests use the pinned Playwright package and installed Chrome. Set `CHROME_PATH` to a Chromium executable to use a different browser build, or `ISSUE_TEST_URL` to test a different server. Screenshots go to the ignored `test-results/` directory.
 
-Set `ISSUE_TEST_URL` for a different server. The three newer suites default to
-port 8602; the original suite retains its 8502 default. Browser coverage includes
-reload, backups, view collisions, archive/restore, keyboard focus, and 375px
-layouts. The screenshot uses nonpersonal sample issues.
+Browser checks cover reload, backups, view collisions, archive and restore, keyboard focus, and 375px layouts. The screenshot uses nonpersonal sample issues.
 
 ## Dependency maintenance
 
-The pinned development toolchain still has known advisories, tracked in
-[issue #9](https://github.com/kirkduchesne/cairn/issues/9). The Node 22.23.4
-baseline and compatible dependency security updates do not resolve every
-Tailwind/Vitest advisory or certify production safety. Review and upgrade
-dependencies before deploying a public service.
+Use `npm audit` for the full toolchain and `npm audit --omit=dev` for the production dependency tree. The production build is static. Review dependencies again before deploying.
